@@ -1,0 +1,11 @@
+{
+  "name": "震耳欲聾｜地震行動警訊",
+  "short_name": "震耳欲聾",
+  "description": "行動優先、分級、多感官的地震警訊概念原型",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f1e8",
+  "theme_color": "#071b26",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
+
