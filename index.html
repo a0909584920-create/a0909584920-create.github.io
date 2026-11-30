@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071b26" />
+    <meta name="description" content="震耳欲聾：行動優先的地震警訊互動原型" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>震耳欲聾｜地震行動警訊原型</title>
+  </head>
+  <body>
+    <div class="flash-layer" id="flashLayer" aria-hidden="true"></div>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="回到頁首">
+        <span class="brand-mark" aria-hidden="true">震</span>
+        <span><strong>震耳欲聾</strong><small>行動優先地震警訊</small></span>
+      </a>
+      <button class="public-toggle" id="publicModeBtn" type="button">無手機公共模式</button>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">INTERACTIVE PROTOTYPE · 學生概念原型</p>
+          <h1>先保命，<br /><span>再報震。</span></h1>
+          <p class="lede">把官方地震資訊轉成能立即理解的聲音、震動與行動指引。請先選擇情境，再啟動模擬。</p>
+          <div class="principles" aria-label="設計原則">
+            <span>行動優先</span><span>雙級提示</span><span>多感官</span><span>場域化</span>
+          </div>
+        </div>
+
+        <div class="demo-shell" aria-label="手機警訊模擬器">
+          <div class="phone" id="phone">
+            <div class="phone-top"><span>09:41</span><span>● ● ▰</span></div>
+            <div class="phone-screen" id="phoneScreen" aria-live="assertive">
+              <div class="state-pill" id="statePill"><i></i><span>系統待命中</span></div>
+              <div class="visual-symbol" id="visualSymbol" aria-hidden="true">
+                <span class="ring r1"></span><span class="ring r2"></span><span class="quake-icon">⌁</span>
+              </div>
+              <p class="alert-kicker" id="alertKicker">READY</p>
+              <h2 id="primaryMessage">選擇下方設定<br />開始體驗</h2>
+              <p class="secondary-message" id="secondaryMessage">原型不連接真實地震速報，所有內容皆為模擬。</p>
+              <div class="action-steps" id="actionSteps" hidden>
+                <div><b>1</b><span>趴下</span></div><div><b>2</b><span>掩護</span></div><div><b>3</b><span>穩住</span></div>
+              </div>
+              <div class="level-meter" aria-label="警訊程度">
+                <span>注意</span><div><i id="levelFill"></i></div><span>立即行動</span>
+              </div>
+            </div>
+          </div>
+          <p class="demo-hint">請開啟聲音；震動功能視裝置與瀏覽器支援而定。</p>
+        </div>
+      </section>
+
+      <section class="control-panel" aria-labelledby="controlTitle">
+        <div class="section-heading">
+          <p class="eyebrow">設定模擬情境</p>
+          <h2 id="controlTitle">你的環境，決定下一句指引</h2>
+        </div>
+
+        <div class="control-grid">
+          <fieldset>
+            <legend><span>01</span> 所在場域</legend>
+            <div class="segmented" id="sceneOptions">
+              <button class="choice active" type="button" data-scene="indoor" aria-pressed="true"><b>室內</b><small>遠離玻璃，勿搭電梯</small></button>
+              <button class="choice" type="button" data-scene="outdoor" aria-pressed="false"><b>室外</b><small>遠離建物、招牌與電線</small></button>
+              <button class="choice" type="button" data-scene="transit" aria-pressed="false"><b>交通工具</b><small>抓穩，勿自行下車</small></button>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span>02</span> 接收需求</legend>
+            <div class="check-grid">
+              <label><input type="checkbox" id="hearingMode" /><span><b>聽障模式</b><small>強震動＋視覺閃爍</small></span></label>
+              <label><input type="checkbox" id="visionMode" /><span><b>視障模式</b><small>完整語音朗讀</small></span></label>
+              <label><input type="checkbox" id="elderMode" /><span><b>高齡模式</b><small>大字＋慢速短句</small></span></label>
+              <label><input type="checkbox" id="flashMode" /><span><b>閃光提示</b><small>預設關閉；可能造成敏感者不適</small></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span>03</span> 語言</legend>
+            <label class="select-wrap" for="languageSelect">
+              <span>警訊語音與文字</span>
+              <select id="languageSelect">
+                <option value="zh-TW">繁體中文</option>
+                <option value="en-US">English</option>
+                <option value="vi-VN">Tiếng Việt</option>
+                <option value="id-ID">Bahasa Indonesia</option>
+              </select>
+            </label>
+          </fieldset>
+        </div>
+
+        <div class="launch-row">
+          <button class="launch attention" id="attentionBtn" type="button"><span>模擬注意級</span><small>較慢聲音與間隔震動</small></button>
+          <button class="launch urgent" id="urgentBtn" type="button"><span>模擬立即行動級</span><small>先播保命指令，再說地震資訊</small></button>
+          <button class="flash-test" id="flashTestBtn" type="button">測試閃光</button>
+          <button class="reset" id="resetBtn" type="button">重設</button>
+        </div>
+        <div class="prototype-note">
+          <strong>分級說明</strong>
+          <p>本原型以「提高警覺」及「立即保護」測試兩種急迫感；正式震度門檻仍需由氣象、防災與人因專家共同驗證，不能直接作為官方發布標準。</p>
+        </div>
+      </section>
+
+      <section class="sequence-section" aria-labelledby="sequenceTitle">
+        <div class="section-heading">
+          <p class="eyebrow">資訊優先級</p>
+          <h2 id="sequenceTitle">每一秒，只說當下最重要的事</h2>
+        </div>
+        <div class="timeline">
+          <article><span>00–03秒</span><b>立即保命</b><p>地震！立即趴下、掩護、穩住。</p></article>
+          <article><span>03–08秒</span><b>場域指引</b><p>依室內、室外或交通工具，補充一項明確行動。</p></article>
+          <article><span>08秒後</span><b>地震資訊</b><p>再說明所在地預估震度與搖晃資訊。</p></article>
+          <article><span>震動停止後</span><b>安全動線</b><p>確認道路及避難場所狀態後，才提供疏散建議。</p></article>
+        </div>
+      </section>
+
+      <section class="limits">
+        <div><p class="eyebrow">設計邊界</p><h2>這是警訊介面原型，<br />不是正式預警系統。</h2></div>
+        <ul>
+          <li>不連接中央氣象署即時資料，警報皆為模擬。</li>
+          <li>手機無法只靠GPS準確判斷室內或室外，本版採手動設定。</li>
+          <li>手電筒受瀏覽器權限限制，本版以螢幕閃光呈現設計概念。</li>
+          <li>震後動線必須取得即時道路與避難所資料，不能預先保證安全。</li>
+        </ul>
+      </section>
+    </main>
+
+    <div class="alert-overlay" id="alertOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="overlayPrimary">
+      <button class="overlay-stop" id="stopAlertBtn" type="button">停止模擬</button>
+      <p class="overlay-stage" id="overlayStage">立即行動級警訊</p>
+      <div class="overlay-symbol" aria-hidden="true">⌁</div>
+      <h2 id="overlayPrimary">地震！立即趴下、掩護、穩住！</h2>
+      <p class="overlay-secondary" id="overlaySecondary">遠離玻璃及懸掛物。</p>
+      <div class="overlay-actions" id="overlayActions">
+        <span id="overlayDrop">趴下</span><span id="overlayCover">掩護</span><span id="overlayHold">穩住</span>
+      </div>
+      <button class="ack-button" id="ackActionBtn" type="button">我已採取保護動作</button>
+      <div class="reaction-result" id="reactionResult" hidden>
+        <strong id="reactionTime">反應時間 0.0 秒</strong>
+        <span id="reactionHint">此數據僅供原型測試。</span>
+        <button id="postQuakeBtn" type="button">查看震後指引</button>
+      </div>
+      <small id="overlayDisclaimer">學生概念原型｜示範音效，非官方警報</small>
+    </div>
+
+    <div class="public-overlay" id="publicOverlay" hidden>
+      <button class="close-public" id="closePublicBtn" type="button" aria-label="關閉公共模式">關閉</button>
+      <p id="publicStage">公共場所警訊模式</p>
+      <div class="public-symbol">⌁</div>
+      <h2 id="publicMessage">地震！立即趴下、掩護、穩住！</h2>
+      <div class="public-icons"><span id="publicDrop">趴下</span><span id="publicCover">掩護</span><span id="publicHold">穩住</span></div>
+      <small id="publicNote">公共廣播＋電子看板＋警示燈｜無手機者備援</small>
+    </div>
+
+    <footer><span>震耳欲聾 · 概念原型</span><span>以手機為主，公共設備為輔</span></footer>
+    <script src="app.js"></script>
+  </body>
+</html>
+
