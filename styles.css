@@ -178,7 +178,7 @@ select { width: 100%; border: 1px solid rgba(255,255,255,.25); color: white; bac
 
 footer { min-height: 90px; padding: 25px clamp(20px, 7vw, 110px); display: flex; align-items: center; justify-content: space-between; color: white; background: var(--ink); font-weight: 800; }
 .elder-mode { font-size: 19px; }
-.elder-mode .phone-screen h2 { font-size: 2.3rem; }
+.elder-mode .phone-screen h2 { font-size: 2.75rem; }
 
 @media (max-width: 920px) {
   .hero { grid-template-columns: 1fr; padding-top: 55px; }
@@ -215,3 +215,19 @@ footer { min-height: 90px; padding: 25px clamp(20px, 7vw, 110px); display: flex;
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
 
+.overlay-extra { margin: 14px 0 0; min-height: 48px; padding: 8px 18px; border: 2px solid currentColor; border-radius: 12px; background: transparent; color: inherit; font: inherit; font-weight: 800; }
+.overlay-extra[hidden], .shelter-card[hidden] { display: none; }
+.alert-overlay.post-overlay, .elder-mode .alert-overlay { justify-content: flex-start; padding-top: max(70px, calc(env(safe-area-inset-top) + 54px)); }
+.vision-mode .alert-overlay, .vision-mode .alert-overlay.attention-overlay, .vision-mode .alert-overlay.post-overlay { background: #071b26; color: #fff; }
+.vision-mode .overlay-symbol { display: none; }
+.alert-overlay :focus-visible { outline: 3px solid #fff; outline-offset: 4px; box-shadow: 0 0 0 7px #071b26; }
+.shelter-card { width: min(100%, 680px); margin-top: 18px; padding: 18px; border: 2px solid currentColor; border-radius: 14px; text-align: left; }
+.shelter-card h3 { margin: 0 0 12px; font-size: 1.35rem; }
+.shelter-card p { margin: 0 0 12px; }
+.shelter-card a { color: inherit; display: block; padding: 7px 0; text-decoration: underline; }
+.elder-mode .phone-screen .secondary-message { font-size: 1.45rem; line-height: 1.5; }
+.elder-mode .alert-overlay h2, .elder-mode .public-overlay h2 { font-size: clamp(3.55rem, 10vw, 8rem); line-height: 1.15; overflow-wrap: anywhere; }
+.elder-mode .overlay-secondary { font-size: clamp(1.8rem, 4.4vw, 2.65rem); line-height: 1.5; }
+.elder-mode .alert-overlay :is(button, .overlay-actions span, .reaction-result, .shelter-card) { font-size: 1.35rem; }
+.elder-mode .shelter-card h3 { font-size: 1.65rem; }
+.elder-mode .public-overlay { justify-content: flex-start; overflow: auto; padding-top: 76px; }

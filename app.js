@@ -1,59 +1,126 @@
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
-const state = { scene: "indoor", language: "zh-TW", timer: null, audio: null, startedAt: 0, level: "urgent", flashAnimation: null };
+const state = { scene: "indoor", language: "zh-TW", audio: null, startedAt: 0, announcement: "", flashAnimation: null };
 
 const copy = {
   "zh-TW": {
     ready: "選擇下方設定\n開始體驗", attention: "注意可能搖晃", urgent: "地震！立即趴下、掩護、穩住！",
-    info: "所在地預估震度5弱，請持續保護頭頸。", indoor: "遠離玻璃及懸掛物。", outdoor: "遠離建築物、招牌及電線。", transit: "抓緊扶手，請勿奔跑或任意下車。",
+    info: "請持續保護頭頸。搖晃停止後，再查看震後指引。",
     drop: "趴下", cover: "掩護", hold: "穩住", attentionStage: "注意級概念警訊", urgentStage: "立即行動級概念警訊",
     acknowledge: "我已採取保護動作", stop: "停止模擬", finish: "結束模擬", reaction: "反應時間", reactionHint: "此數據僅供原型測試。",
-    postButton: "查看震後指引", postStage: "震後行動指引", postPrimary: "先檢查傷者與火源", postSecondary: "請勿搭乘電梯。未收到疏散指示前，留在安全位置。",
+    postButton: "查看震後指引", postStage: "震後行動指引",
     publicStage: "公共場所警訊模式", publicNote: "公共廣播＋電子看板＋警示燈｜無手機者備援", disclaimer: "學生概念原型｜原創示範音效，非官方警報", close: "關閉",
     scenes: {
-      indoor: { attention: "可能搖晃，先遠離玻璃與懸掛物。", urgent: "室內地震！趴下、掩護、穩住！", detail: "遠離玻璃，不要搭電梯，保護頭頸。", steps: ["趴下", "掩護", "穩住"], post: "不要搭乘電梯；檢查傷者與火源，確認收到疏散指示後再移動。" },
-      outdoor: { attention: "可能搖晃，先遠離建築物、招牌與電線。", urgent: "室外地震！留在戶外，立即遠離建築物！", detail: "避開招牌、玻璃與電線，保護頭頸。", steps: ["留在戶外", "遠離建物", "保護頭頸"], post: "留意掉落物、破裂路面與電線；確認安全路線後再前往空曠處。" },
-      transit: { attention: "可能搖晃，立即抓穩扶手並保持低姿勢。", urgent: "交通工具搖晃！抓穩扶手，不要奔跑！", detail: "不要自行下車，聽從駕駛或工作人員指示。", steps: ["抓緊扶手", "保持低姿", "勿自行下車"], post: "不要自行開門或下車；確認車外環境安全並依工作人員指示行動。" }
+      indoor: { attention: "可能搖晃，先遠離玻璃與懸掛物。", urgent: "室內地震！趴下、掩護、穩住！", detail: "遠離玻璃，不要搭電梯，保護頭頸。", steps: ["趴下", "掩護", "穩住"] },
+      outdoor: { attention: "可能搖晃，先遠離建築物、招牌與電線。", urgent: "室外地震！留在戶外，立即遠離建築物！", detail: "避開招牌、玻璃與電線，保護頭頸。", steps: ["留在戶外", "遠離建物", "保護頭頸"] },
+      transit: { attention: "可能搖晃，立即抓穩扶手並保持低姿勢。", urgent: "交通工具搖晃！抓穩扶手，不要奔跑！", detail: "不要自行下車，聽從駕駛或工作人員指示。", steps: ["抓緊扶手", "保持低姿", "勿自行下車"] }
     }
   },
   "en-US": {
     ready: "Choose your settings\nto begin", attention: "Shaking may occur", urgent: "Earthquake! Drop, cover, and hold on!",
-    info: "Estimated local intensity: 5-lower. Protect your head and neck.", indoor: "Stay away from windows and hanging objects.", outdoor: "Move away from buildings, signs, and power lines.", transit: "Hold on. Do not run or exit without instruction.",
+    info: "Keep protecting your head and neck. View the next steps after the shaking stops.",
     drop: "Drop", cover: "Cover", hold: "Hold on", attentionStage: "ATTENTION-LEVEL CONCEPT ALERT", urgentStage: "TAKE-ACTION CONCEPT ALERT",
     acknowledge: "I have taken protective action", stop: "Stop demo", finish: "Finish demo", reaction: "Response time", reactionHint: "Prototype test data only.",
-    postButton: "View post-shaking guidance", postStage: "POST-SHAKING GUIDANCE", postPrimary: "Check for injuries and fire", postSecondary: "Do not use elevators. Stay in a safe place until evacuation is officially advised.",
+    postButton: "View post-shaking guidance", postStage: "POST-SHAKING GUIDANCE",
     publicStage: "PUBLIC-SPACE ALERT MODE", publicNote: "Public address + display + warning light | Backup for people without phones", disclaimer: "Student concept prototype | Original demo sound, not an official alert", close: "Close",
     scenes: {
-      indoor: { attention: "Shaking may occur. Move away from glass and hanging objects.", urgent: "Indoor earthquake! Drop, cover, and hold on!", detail: "Stay away from glass. Do not use elevators. Protect your head and neck.", steps: ["Drop", "Cover", "Hold on"], post: "Do not use elevators. Check for injuries and fire; move only after evacuation guidance." },
-      outdoor: { attention: "Shaking may occur. Move away from buildings, signs, and power lines.", urgent: "Outdoor earthquake! Stay outside and move away from buildings!", detail: "Avoid signs, glass, and power lines. Protect your head and neck.", steps: ["Stay outside", "Move away", "Protect head"], post: "Watch for falling objects, damaged roads, and power lines; use a confirmed safe route." },
-      transit: { attention: "Shaking may occur. Hold on and keep a low posture.", urgent: "Vehicle shaking! Hold on and do not run!", detail: "Do not exit on your own. Follow staff instructions.", steps: ["Hold on", "Stay low", "Do not exit"], post: "Do not open doors or exit on your own; follow staff after the outside area is confirmed safe." }
+      indoor: { attention: "Shaking may occur. Move away from glass and hanging objects.", urgent: "Indoor earthquake! Drop, cover, and hold on!", detail: "Stay away from glass. Do not use elevators. Protect your head and neck.", steps: ["Drop", "Cover", "Hold on"] },
+      outdoor: { attention: "Shaking may occur. Move away from buildings, signs, and power lines.", urgent: "Outdoor earthquake! Stay outside and move away from buildings!", detail: "Avoid signs, glass, and power lines. Protect your head and neck.", steps: ["Stay outside", "Move away", "Protect head"] },
+      transit: { attention: "Shaking may occur. Hold on and keep a low posture.", urgent: "Vehicle shaking! Hold on and do not run!", detail: "Do not exit on your own. Follow staff instructions.", steps: ["Hold on", "Stay low", "Do not exit"] }
     }
   },
   "vi-VN": {
     ready: "Chọn cài đặt\nđể bắt đầu", attention: "Có thể xảy ra rung lắc", urgent: "Động đất! Hạ thấp người, che chắn và bám chắc!",
-    info: "Cường độ dự kiến tại địa phương: cấp 5 yếu. Hãy bảo vệ đầu và cổ.", indoor: "Tránh xa cửa kính và vật treo.", outdoor: "Tránh xa tòa nhà, biển hiệu và đường dây điện.", transit: "Bám chắc, không chạy hoặc tự ý xuống xe.",
+    info: "Tiếp tục bảo vệ đầu và cổ. Xem hướng dẫn tiếp theo khi hết rung lắc.",
     drop: "Hạ thấp", cover: "Che chắn", hold: "Bám chắc", attentionStage: "CẢNH BÁO CHÚ Ý", urgentStage: "CẢNH BÁO HÀNH ĐỘNG NGAY",
     acknowledge: "Tôi đã thực hiện bảo vệ", stop: "Dừng mô phỏng", finish: "Kết thúc", reaction: "Thời gian phản ứng", reactionHint: "Chỉ là dữ liệu thử nghiệm nguyên mẫu.",
-    postButton: "Xem hướng dẫn sau rung lắc", postStage: "HƯỚNG DẪN SAU RUNG LẮC", postPrimary: "Kiểm tra người bị thương và nguồn lửa", postSecondary: "Không dùng thang máy. Ở nơi an toàn cho đến khi có hướng dẫn sơ tán.",
+    postButton: "Xem hướng dẫn sau rung lắc", postStage: "HƯỚNG DẪN SAU RUNG LẮC",
     publicStage: "CHẾ ĐỘ CẢNH BÁO NƠI CÔNG CỘNG", publicNote: "Loa phát thanh + bảng điện tử + đèn cảnh báo | Dự phòng khi không có điện thoại", disclaimer: "Nguyên mẫu sinh viên | Âm thanh minh họa, không phải cảnh báo chính thức", close: "Đóng",
     scenes: {
-      indoor: { attention: "Có thể rung lắc. Tránh xa kính và vật treo.", urgent: "Động đất trong nhà! Hạ thấp người, che chắn và bám chắc!", detail: "Tránh xa kính, không dùng thang máy và bảo vệ đầu cổ.", steps: ["Hạ thấp", "Che chắn", "Bám chắc"], post: "Không dùng thang máy; kiểm tra người bị thương và nguồn lửa trước khi di chuyển." },
-      outdoor: { attention: "Có thể rung lắc. Tránh xa tòa nhà, biển hiệu và dây điện.", urgent: "Động đất ngoài trời! Ở ngoài và tránh xa tòa nhà!", detail: "Tránh biển hiệu, kính và dây điện; bảo vệ đầu cổ.", steps: ["Ở ngoài", "Tránh tòa nhà", "Bảo vệ đầu"], post: "Chú ý vật rơi, đường hỏng và dây điện; chỉ đi theo lộ trình an toàn." },
-      transit: { attention: "Có thể rung lắc. Bám chắc và giữ tư thế thấp.", urgent: "Xe đang rung! Bám chắc và không chạy!", detail: "Không tự ý xuống xe; làm theo hướng dẫn của nhân viên.", steps: ["Bám chắc", "Giữ thấp", "Không xuống xe"], post: "Không tự mở cửa hoặc xuống xe; làm theo hướng dẫn sau khi bên ngoài được xác nhận an toàn." }
+      indoor: { attention: "Có thể rung lắc. Tránh xa kính và vật treo.", urgent: "Động đất trong nhà! Hạ thấp người, che chắn và bám chắc!", detail: "Tránh xa kính, không dùng thang máy và bảo vệ đầu cổ.", steps: ["Hạ thấp", "Che chắn", "Bám chắc"] },
+      outdoor: { attention: "Có thể rung lắc. Tránh xa tòa nhà, biển hiệu và dây điện.", urgent: "Động đất ngoài trời! Ở ngoài và tránh xa tòa nhà!", detail: "Tránh biển hiệu, kính và dây điện; bảo vệ đầu cổ.", steps: ["Ở ngoài", "Tránh tòa nhà", "Bảo vệ đầu"] },
+      transit: { attention: "Có thể rung lắc. Bám chắc và giữ tư thế thấp.", urgent: "Xe đang rung! Bám chắc và không chạy!", detail: "Không tự ý xuống xe; làm theo hướng dẫn của nhân viên.", steps: ["Bám chắc", "Giữ thấp", "Không xuống xe"] }
     }
   },
   "id-ID": {
     ready: "Pilih pengaturan\nuntuk memulai", attention: "Guncangan mungkin terjadi", urgent: "Gempa! Merunduk, berlindung, dan berpegangan!",
-    info: "Perkiraan intensitas lokal: 5-lemah. Lindungi kepala dan leher.", indoor: "Jauhi kaca dan benda gantung.", outdoor: "Jauhi bangunan, papan, dan kabel listrik.", transit: "Berpegangan. Jangan berlari atau turun tanpa arahan.",
+    info: "Terus lindungi kepala dan leher. Lihat langkah selanjutnya setelah guncangan berhenti.",
     drop: "Merunduk", cover: "Berlindung", hold: "Berpegangan", attentionStage: "PERINGATAN TINGKAT WASPADA", urgentStage: "PERINGATAN BERTINDAK SEKARANG",
     acknowledge: "Saya sudah melakukan tindakan perlindungan", stop: "Hentikan demo", finish: "Selesai", reaction: "Waktu respons", reactionHint: "Hanya data uji prototipe.",
-    postButton: "Lihat panduan setelah guncangan", postStage: "PANDUAN SETELAH GUNCANGAN", postPrimary: "Periksa cedera dan sumber api", postSecondary: "Jangan gunakan lift. Tetap di tempat aman sampai ada arahan evakuasi.",
+    postButton: "Lihat panduan setelah guncangan", postStage: "PANDUAN SETELAH GUNCANGAN",
     publicStage: "MODE PERINGATAN RUANG PUBLIK", publicNote: "Pengeras suara + layar + lampu peringatan | Cadangan tanpa ponsel", disclaimer: "Prototipe mahasiswa | Suara demo asli, bukan peringatan resmi", close: "Tutup",
     scenes: {
-      indoor: { attention: "Guncangan mungkin terjadi. Jauhi kaca dan benda gantung.", urgent: "Gempa di dalam ruangan! Merunduk, berlindung, dan berpegangan!", detail: "Jauhi kaca, jangan gunakan lift, dan lindungi kepala serta leher.", steps: ["Merunduk", "Berlindung", "Berpegangan"], post: "Jangan gunakan lift; periksa cedera dan sumber api sebelum bergerak." },
-      outdoor: { attention: "Guncangan mungkin terjadi. Jauhi bangunan, papan, dan kabel.", urgent: "Gempa di luar ruangan! Tetap di luar dan jauhi bangunan!", detail: "Hindari papan, kaca, dan kabel; lindungi kepala serta leher.", steps: ["Tetap di luar", "Jauhi bangunan", "Lindungi kepala"], post: "Waspadai benda jatuh, jalan rusak, dan kabel; gunakan rute yang sudah dipastikan aman." },
-      transit: { attention: "Guncangan mungkin terjadi. Berpegangan dan tetap merunduk.", urgent: "Kendaraan berguncang! Berpegangan dan jangan berlari!", detail: "Jangan turun sendiri; ikuti arahan petugas.", steps: ["Berpegangan", "Tetap rendah", "Jangan turun"], post: "Jangan membuka pintu atau turun sendiri; ikuti arahan setelah area luar dipastikan aman." }
+      indoor: { attention: "Guncangan mungkin terjadi. Jauhi kaca dan benda gantung.", urgent: "Gempa di dalam ruangan! Merunduk, berlindung, dan berpegangan!", detail: "Jauhi kaca, jangan gunakan lift, dan lindungi kepala serta leher.", steps: ["Merunduk", "Berlindung", "Berpegangan"] },
+      outdoor: { attention: "Guncangan mungkin terjadi. Jauhi bangunan, papan, dan kabel.", urgent: "Gempa di luar ruangan! Tetap di luar dan jauhi bangunan!", detail: "Hindari papan, kaca, dan kabel; lindungi kepala serta leher.", steps: ["Tetap di luar", "Jauhi bangunan", "Lindungi kepala"] },
+      transit: { attention: "Guncangan mungkin terjadi. Berpegangan dan tetap merunduk.", urgent: "Kendaraan berguncang! Berpegangan dan jangan berlari!", detail: "Jangan turun sendiri; ikuti arahan petugas.", steps: ["Berpegangan", "Tetap rendah", "Jangan turun"] }
+    }
+  }
+};
+
+const guidance = {
+  "zh-TW": {
+    vision: "視障模式已開啟。警訊、確認保護動作、震後指引和收容資訊都會自動帶讀。",
+    replay: "重聽目前指引",
+    ackPrompt: "完成防護後，可選擇「我已採取保護動作」。",
+    post: {
+      indoor: ["室內｜查看出口與傷者", "留意玻璃碎片和掉落物。如需撤離，依現場人員指示走安全樓梯。請勿搭電梯。"],
+      outdoor: ["室外｜留在開闊安全處", "避開受損建物、招牌、圍牆、掉落電線和破裂路面。留意餘震，並依現場指示移動。"],
+      transit: ["車廂｜聽從廣播與人員指示", "車停後，請等駕駛或站務人員指示再下車。請勿自行開門或進入軌道。"]
+    },
+    shelter: {
+      button: "查看附近避難收容處所", title: "中山大學西子灣校區｜附近收容示例",
+      name: "鼓山國民小學", address: "高雄市鼓山區臨海二路 50 號",
+      notice: "如需收容，先確認官方公告已開設，並依校方或現場人員指示選擇可通行路線。這是固定示例，沒有即時開設資訊。",
+      directory: "查詢官方防災資訊", source: "查看高雄市避難收容處所名冊"
+    }
+  },
+  "en-US": {
+    vision: "Voice guidance is on. Alerts, post-shaking steps, and shelter details will be read aloud.",
+    replay: "Replay current guidance",
+    ackPrompt: "After taking protective action, select the confirmation button.",
+    post: {
+      indoor: ["Indoors: Check exits and injuries", "Watch for debris and broken glass. If evacuation is needed, follow staff instructions and use safe stairs. Do not use elevators."],
+      outdoor: ["Outdoors: Stay in a safe open area", "Keep away from damaged buildings, signs, walls, fallen power lines, and damaged roads. Watch for aftershocks and follow local instructions."],
+      transit: ["On transit: Listen to announcements", "After the vehicle stops, wait for the driver or staff before exiting. Do not open doors yourself or enter the tracks."]
+    },
+    shelter: {
+      button: "View a nearby evacuation shelter", title: "Shelter example near NSYSU Sizihwan campus",
+      name: "Gushan Elementary School", address: "50 Linhai 2nd Road, Gushan District, Kaohsiung",
+      notice: "If you need shelter, check official opening notices and follow campus or on-site staff for a passable route. This example does not show live opening status.",
+      directory: "Check official disaster information", source: "View Kaohsiung's shelter directory"
+    }
+  },
+  "vi-VN": {
+    vision: "Đã bật hướng dẫn bằng giọng nói. Cảnh báo, hướng dẫn sau rung lắc và thông tin nơi trú ẩn sẽ được đọc.",
+    replay: "Nghe lại hướng dẫn",
+    ackPrompt: "Sau khi thực hiện biện pháp bảo vệ, hãy chọn nút xác nhận.",
+    post: {
+      indoor: ["Trong nhà: Kiểm tra lối ra và người bị thương", "Cẩn thận với mảnh kính và vật rơi. Nếu cần sơ tán, đi cầu thang an toàn theo hướng dẫn. Không dùng thang máy."],
+      outdoor: ["Ngoài trời: Ở nơi thoáng và an toàn", "Tránh công trình hư hỏng, biển hiệu, tường, dây điện đứt và đường nứt. Đề phòng dư chấn và làm theo hướng dẫn tại chỗ."],
+      transit: ["Trên xe: Nghe thông báo", "Sau khi xe dừng, chờ hướng dẫn của tài xế hoặc nhân viên mới xuống xe. Không tự mở cửa hoặc đi vào đường ray."]
+    },
+    shelter: {
+      button: "Xem nơi trú ẩn gần đó", title: "Ví dụ gần cơ sở Sizihwan của NSYSU",
+      name: "Trường Tiểu học Gushan", address: "Số 50, đường Linhai 2, quận Gushan, Cao Hùng",
+      notice: "Nếu cần nơi trú ẩn, hãy kiểm tra thông báo mở cửa và đi theo hướng dẫn tại chỗ. Đây là ví dụ, không có trạng thái theo thời gian thực.",
+      directory: "Tra cứu thông tin phòng chống thiên tai", source: "Xem danh sách nơi trú ẩn của Cao Hùng"
+    }
+  },
+  "id-ID": {
+    vision: "Panduan suara aktif. Peringatan, langkah setelah guncangan, dan informasi tempat pengungsian akan dibacakan.",
+    replay: "Putar ulang panduan",
+    ackPrompt: "Setelah mengambil tindakan perlindungan, pilih tombol konfirmasi.",
+    post: {
+      indoor: ["Di dalam: Periksa pintu keluar dan korban", "Waspadai pecahan kaca dan benda jatuh. Jika perlu mengungsi, gunakan tangga aman sesuai arahan petugas. Jangan gunakan lift."],
+      outdoor: ["Di luar: Tetap di ruang terbuka yang aman", "Jauhi bangunan rusak, papan, tembok, kabel jatuh, dan jalan rusak. Waspadai gempa susulan dan ikuti arahan petugas."],
+      transit: ["Di kendaraan: Dengarkan pengumuman", "Setelah kendaraan berhenti, tunggu arahan pengemudi atau petugas sebelum turun. Jangan membuka pintu sendiri atau masuk ke rel."]
+    },
+    shelter: {
+      button: "Lihat tempat pengungsian terdekat", title: "Contoh dekat kampus Sizihwan NSYSU",
+      name: "Sekolah Dasar Gushan", address: "Jalan Linhai 2 No. 50, Distrik Gushan, Kaohsiung",
+      notice: "Jika perlu mengungsi, periksa pengumuman pembukaan resmi dan ikuti arahan petugas. Contoh ini tidak menampilkan status langsung.",
+      directory: "Periksa informasi bencana resmi", source: "Lihat daftar tempat pengungsian Kaohsiung"
     }
   }
 };
@@ -62,7 +129,8 @@ const els = {
   screen: $("#phoneScreen"), pill: $("#statePill span"), primary: $("#primaryMessage"), secondary: $("#secondaryMessage"),
   kicker: $("#alertKicker"), steps: $("#actionSteps"), fill: $("#levelFill"), flash: $("#flashLayer"), public: $("#publicOverlay"),
   publicMessage: $("#publicMessage"), overlay: $("#alertOverlay"), overlayStage: $("#overlayStage"), overlayPrimary: $("#overlayPrimary"),
-  overlaySecondary: $("#overlaySecondary"), overlayActions: $("#overlayActions"), ack: $("#ackActionBtn"), reaction: $("#reactionResult"), reactionTime: $("#reactionTime")
+  overlaySecondary: $("#overlaySecondary"), overlayActions: $("#overlayActions"), ack: $("#ackActionBtn"), reaction: $("#reactionResult"), reactionTime: $("#reactionTime"),
+  replay: $("#readAlertBtn"), shelter: $("#shelterInfo"), shelterButton: $("#shelterBtn")
 };
 
 function selectedCopy() { return copy[state.language]; }
@@ -77,12 +145,6 @@ function setScene(scene) {
     btn.setAttribute("aria-pressed", String(active));
   });
   updatePublicMode();
-}
-
-function clearTimer() {
-  if (state.timer) window.clearTimeout(state.timer);
-  state.timer = null;
-  window.speechSynthesis?.cancel();
 }
 
 function tone(level) {
@@ -106,14 +168,24 @@ function tone(level) {
   } catch (_) { /* Sound is optional in the web prototype. */ }
 }
 
-function speak(text, options = {}) {
-  if (!("speechSynthesis" in window)) return;
+function speak(text) {
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = state.language;
-  utterance.rate = options.slow || $("#elderMode").checked || $("#visionMode").checked ? .72 : .9;
+  utterance.rate = $("#elderMode").checked ? .58 : .9;
   utterance.volume = 1;
-  if (!options.append) window.speechSynthesis.cancel();
+  window.speechSynthesis.cancel();
   window.speechSynthesis.speak(utterance);
+}
+
+function announce(text, spoken = true) {
+  state.announcement = text;
+  if (spoken) speak(text);
+}
+
+function setShelterOpen(open) {
+  els.shelter.hidden = !open;
+  els.shelterButton.setAttribute("aria-expanded", String(open));
 }
 
 function tactile(level) {
@@ -169,16 +241,21 @@ function openAlert(level) {
   els.overlay.className = `alert-overlay ${level === "attention" ? "attention-overlay" : ""}`;
   els.overlay.hidden = false;
   els.overlayActions.hidden = level !== "urgent";
-  els.ack.hidden = false;
+  els.ack.hidden = level !== "urgent";
   els.reaction.hidden = true;
+  els.replay.hidden = !$("#visionMode").checked;
+  els.replay.textContent = guidance[state.language].replay;
+  els.shelterButton.hidden = true;
+  setShelterOpen(false);
+  [els.overlay, els.public].forEach(panel => panel.lang = state.language);
+  document.querySelectorAll("body > header, body > main, body > footer").forEach(region => region.inert = true);
   localizeOverlay(level);
   state.startedAt = performance.now();
-  requestAnimationFrame(() => els.ack.focus());
+  els.overlay.scrollTop = 0;
+  requestAnimationFrame(() => els.overlayStage.focus());
 }
 
 function present(level) {
-  clearTimer();
-  state.level = level;
   const c = selectedCopy();
   const scene = selectedSceneCopy();
   const urgent = level === "urgent";
@@ -194,54 +271,66 @@ function present(level) {
   tone(level);
   tactile(level);
   screenFlash(level);
-  const visionDetail = $("#visionMode").checked ? ` ${c.info}` : "";
-  speak(`${urgent ? scene.urgent : scene.attention} ${scene.detail}${visionDetail}`);
-  if (urgent) {
-    state.timer = window.setTimeout(() => {
-      els.kicker.textContent = "EARTHQUAKE INFORMATION";
-      els.secondary.textContent = c.info;
-      if (!els.overlay.hidden && els.reaction.hidden) els.overlaySecondary.textContent = c.info;
-      if (!$("#visionMode").checked) speak(c.info);
-    }, 5200);
-  }
+  const next = urgent && $("#visionMode").checked ? ` ${guidance[state.language].ackPrompt}` : "";
+  announce(`${urgent ? scene.urgent : scene.attention} ${scene.detail}${next}`);
 }
 
 function acknowledgeAction() {
   const c = selectedCopy();
   const seconds = Math.max(0, (performance.now() - state.startedAt) / 1000).toFixed(1);
   navigator.vibrate?.(0);
-  clearTimer();
+  window.speechSynthesis?.cancel();
   els.ack.hidden = true;
+  els.overlayActions.hidden = true;
   els.reaction.hidden = false;
   els.reactionTime.textContent = `${c.reaction} ${seconds}${state.language === "zh-TW" ? " 秒" : " s"}`;
   els.overlaySecondary.textContent = c.info;
   $("#postQuakeBtn").focus();
+  announce(c.info, $("#visionMode").checked);
 }
 
 function showPostQuake() {
   const c = selectedCopy();
-  const scene = selectedSceneCopy();
+  const details = guidance[state.language];
+  const [heading, instruction] = details.post[state.scene];
   els.overlay.className = "alert-overlay post-overlay";
   els.overlayStage.textContent = c.postStage;
-  els.overlayPrimary.textContent = c.postPrimary;
-  els.overlaySecondary.textContent = scene.post;
+  els.overlayPrimary.textContent = heading;
+  els.overlaySecondary.textContent = instruction;
   els.overlayActions.hidden = true;
   els.ack.hidden = true;
   els.reaction.hidden = true;
   $("#stopAlertBtn").textContent = c.finish;
-  speak(`${c.postPrimary} ${scene.post}`, {slow: true});
+  els.shelterButton.hidden = false;
+  els.shelterButton.textContent = details.shelter.button;
+  els.overlay.scrollTop = 0;
+  els.overlayStage.focus();
+  const next = $("#visionMode").checked ? ` ${details.shelter.button}。` : "";
+  announce(`${heading}。 ${instruction}${next}`);
+}
+
+function showShelter() {
+  const shelter = guidance[state.language].shelter;
+  $("#shelterTitle").textContent = shelter.title;
+  $("#shelterName").textContent = shelter.name;
+  $("#shelterAddress").textContent = shelter.address;
+  $("#shelterNotice").textContent = shelter.notice;
+  $("#shelterDirectory").textContent = shelter.directory;
+  $("#shelterSource").textContent = shelter.source;
+  setShelterOpen(true);
+  $("#shelterTitle").focus();
+  if ($("#visionMode").checked) speak(`${shelter.title}。 ${shelter.name}。 ${shelter.address}。 ${shelter.notice}`);
 }
 
 function closeAlert() {
-  clearTimer();
-  navigator.vibrate?.(0);
   els.overlay.hidden = true;
+  document.querySelectorAll("body > header, body > main, body > footer").forEach(region => region.inert = false);
   reset();
-  $("#urgentBtn").focus();
+  $(els.overlay.classList.contains("attention-overlay") ? "#attentionBtn" : "#urgentBtn").focus();
 }
 
 function reset() {
-  clearTimer();
+  window.speechSynthesis?.cancel();
   navigator.vibrate?.(0);
   const c = selectedCopy();
   els.screen.className = "phone-screen";
@@ -266,12 +355,36 @@ function updatePublicMode() {
 $$("#sceneOptions .choice").forEach(btn => btn.addEventListener("click", () => setScene(btn.dataset.scene)));
 $("#languageSelect").addEventListener("change", (event) => { state.language = event.target.value; updatePublicMode(); reset(); });
 $("#elderMode").addEventListener("change", (event) => document.body.classList.toggle("elder-mode", event.target.checked));
+$("#visionMode").addEventListener("change", (event) => {
+  document.body.classList.toggle("vision-mode", event.target.checked);
+  if (event.target.checked) speak(guidance[state.language].vision);
+  else window.speechSynthesis?.cancel();
+});
 $("#attentionBtn").addEventListener("click", () => present("attention"));
 $("#urgentBtn").addEventListener("click", () => present("urgent"));
 $("#resetBtn").addEventListener("click", reset);
 $("#flashTestBtn").addEventListener("click", () => screenFlash("attention", true));
 $("#ackActionBtn").addEventListener("click", acknowledgeAction);
 $("#postQuakeBtn").addEventListener("click", showPostQuake);
+els.replay.addEventListener("click", () => {
+  speak(els.shelter.hidden ? state.announcement : [
+    $("#shelterTitle").textContent, $("#shelterName").textContent,
+    $("#shelterAddress").textContent, $("#shelterNotice").textContent
+  ].join("。 "));
+});
+els.shelterButton.addEventListener("click", () => {
+  if (els.shelter.hidden) showShelter();
+  else {
+    setShelterOpen(false);
+    if ($("#visionMode").checked) speak(state.announcement);
+  }
+});
+els.overlay.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeAlert();
+  }
+});
 $("#stopAlertBtn").addEventListener("click", closeAlert);
 $("#publicModeBtn").addEventListener("click", () => {
   const scene = selectedSceneCopy();
@@ -284,6 +397,8 @@ $("#publicModeBtn").addEventListener("click", () => {
 $("#closePublicBtn").addEventListener("click", () => { els.public.hidden = true; window.speechSynthesis?.cancel(); });
 
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+document.body.classList.toggle("elder-mode", $("#elderMode").checked);
+document.body.classList.toggle("vision-mode", $("#visionMode").checked);
 updatePublicMode();
 reset();
 
