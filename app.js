@@ -63,6 +63,7 @@ const guidance = {
     vision: "視障模式已開啟。警訊、確認保護動作、震後指引和收容資訊都會自動帶讀。",
     replay: "重聽目前指引",
     ackPrompt: "完成防護後，可選擇「我已採取保護動作」。",
+    earthquakeReport: "模擬地震資訊。發震時間：上午九點四十一分。震央：臺灣東部海域。地震規模：6.2。",
     post: {
       indoor: ["室內｜查看出口與傷者", "留意玻璃碎片和掉落物。如需撤離，依現場人員指示走安全樓梯。請勿搭電梯。"],
       outdoor: ["室外｜留在開闊安全處", "避開受損建物、招牌、圍牆、掉落電線和破裂路面。留意餘震，並依現場指示移動。"],
@@ -79,6 +80,7 @@ const guidance = {
     vision: "Voice guidance is on. Alerts, post-shaking steps, and shelter details will be read aloud.",
     replay: "Replay current guidance",
     ackPrompt: "After taking protective action, select the confirmation button.",
+    earthquakeReport: "Simulated earthquake report. Origin time: 9:41 a.m. Epicenter: off the east coast of Taiwan. Magnitude: 6.2.",
     post: {
       indoor: ["Indoors: Check exits and injuries", "Watch for debris and broken glass. If evacuation is needed, follow staff instructions and use safe stairs. Do not use elevators."],
       outdoor: ["Outdoors: Stay in a safe open area", "Keep away from damaged buildings, signs, walls, fallen power lines, and damaged roads. Watch for aftershocks and follow local instructions."],
@@ -95,6 +97,7 @@ const guidance = {
     vision: "Đã bật hướng dẫn bằng giọng nói. Cảnh báo, hướng dẫn sau rung lắc và thông tin nơi trú ẩn sẽ được đọc.",
     replay: "Nghe lại hướng dẫn",
     ackPrompt: "Sau khi thực hiện biện pháp bảo vệ, hãy chọn nút xác nhận.",
+    earthquakeReport: "Thông tin động đất mô phỏng. Thời điểm xảy ra: 9 giờ 41 phút sáng. Tâm chấn: vùng biển phía đông Đài Loan. Độ lớn: 6,2.",
     post: {
       indoor: ["Trong nhà: Kiểm tra lối ra và người bị thương", "Cẩn thận với mảnh kính và vật rơi. Nếu cần sơ tán, đi cầu thang an toàn theo hướng dẫn. Không dùng thang máy."],
       outdoor: ["Ngoài trời: Ở nơi thoáng và an toàn", "Tránh công trình hư hỏng, biển hiệu, tường, dây điện đứt và đường nứt. Đề phòng dư chấn và làm theo hướng dẫn tại chỗ."],
@@ -111,6 +114,7 @@ const guidance = {
     vision: "Panduan suara aktif. Peringatan, langkah setelah guncangan, dan informasi tempat pengungsian akan dibacakan.",
     replay: "Putar ulang panduan",
     ackPrompt: "Setelah mengambil tindakan perlindungan, pilih tombol konfirmasi.",
+    earthquakeReport: "Laporan gempa simulasi. Waktu kejadian: pukul 09.41 pagi. Episentrum: lepas pantai timur Taiwan. Magnitudo: 6,2.",
     post: {
       indoor: ["Di dalam: Periksa pintu keluar dan korban", "Waspadai pecahan kaca dan benda jatuh. Jika perlu mengungsi, gunakan tangga aman sesuai arahan petugas. Jangan gunakan lift."],
       outdoor: ["Di luar: Tetap di ruang terbuka yang aman", "Jauhi bangunan rusak, papan, tembok, kabel jatuh, dan jalan rusak. Waspadai gempa susulan dan ikuti arahan petugas."],
@@ -243,6 +247,7 @@ function openAlert(level) {
   els.overlayActions.hidden = level !== "urgent";
   els.ack.hidden = level !== "urgent";
   els.reaction.hidden = true;
+  $("#postEarthquakeInfo").hidden = true;
   els.replay.hidden = !$("#visionMode").checked;
   els.replay.textContent = guidance[state.language].replay;
   els.shelterButton.hidden = true;
@@ -296,6 +301,9 @@ function showPostQuake() {
   els.overlay.className = "alert-overlay post-overlay";
   els.overlayStage.textContent = c.postStage;
   els.overlayPrimary.textContent = heading;
+  const report = $("#postEarthquakeInfo");
+  report.textContent = details.earthquakeReport;
+  report.hidden = false;
   els.overlaySecondary.textContent = instruction;
   els.overlayActions.hidden = true;
   els.ack.hidden = true;
@@ -306,7 +314,7 @@ function showPostQuake() {
   els.overlay.scrollTop = 0;
   els.overlayStage.focus();
   const next = $("#visionMode").checked ? ` ${details.shelter.button}。` : "";
-  announce(`${heading}。 ${instruction}${next}`);
+  announce(`${details.earthquakeReport} ${heading}。 ${instruction}${next}`);
 }
 
 function showShelter() {
