@@ -1,5 +1,5 @@
-const CACHE = "quake-action-v5";
-const ASSETS = ["./", "index.html", "styles.css?v=4", "app.js?v=5", "icon.svg", "manifest.webmanifest"];
+const CACHE = "quake-action-v6";
+const ASSETS = ["./", "index.html", "styles.css?v=4", "app.js?v=6", "icon.svg", "manifest.webmanifest"];
 self.addEventListener("install", event => event.waitUntil(
   caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())
 ));

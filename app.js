@@ -1,7 +1,7 @@
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
-const state = { scene: "indoor", language: "zh-TW", audio: null, startedAt: 0, announcement: "", flashAnimation: null };
+const state = { scene: "indoor", language: "zh-TW", audio: null, startedAt: 0, announcement: "", announcementClip: "", voicePlayback: null, flashAnimation: null };
 
 const copy = {
   "zh-TW": {
@@ -152,10 +152,20 @@ function setScene(scene) {
 }
 
 function tone(level) {
+  if (window.Audio) {
+    const playback = new window.Audio(`audio/${level}.mp3`);
+    playback.play().catch(() => playSynthTone(level));
+  } else {
+    void playSynthTone(level);
+  }
+}
+
+async function playSynthTone(level) {
   try {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
-    const ctx = state.audio || new AudioContext();
+    const ctx = state.audio && state.audio.state !== "closed" ? state.audio : new AudioContext();
     state.audio = ctx;
+    if (ctx.state !== "running") await ctx.resume();
     const notes = level === "urgent" ? [[0,523],[.18,659],[.36,784],[.72,523],[.90,659],[1.08,784]] : [[0,440],[.62,554],[1.24,440]];
     notes.forEach(([offset, frequency]) => {
       const osc = ctx.createOscillator();
@@ -172,19 +182,48 @@ function tone(level) {
   } catch (_) { /* Sound is optional in the web prototype. */ }
 }
 
-function speak(text) {
-  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = state.language;
-  utterance.rate = $("#elderMode").checked ? .58 : .9;
-  utterance.volume = 1;
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(utterance);
+function stopSpeech() {
+  state.voicePlayback?.pause();
+  state.voicePlayback = null;
+  window.speechSynthesis?.cancel();
 }
 
-function announce(text, spoken = true) {
+function speakWithBrowser(text, rate) {
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) return;
+  const utterance = new window.SpeechSynthesisUtterance(text);
+  utterance.lang = state.language;
+  utterance.rate = rate;
+  utterance.volume = 1;
+  const voices = synth.getVoices?.() ?? [];
+  const locale = state.language.toLowerCase();
+  const voice = voices.find(item => item.lang.toLowerCase().replaceAll("_", "-") === locale)
+    ?? voices.find(item => item.lang.toLowerCase().split(/[-_]/)[0] === locale.split("-")[0]);
+  if (voice) utterance.voice = voice;
+  synth.speak(utterance);
+}
+
+function speak(text, clip) {
+  stopSpeech();
+  const rate = $("#elderMode").checked ? .58 : .9;
+  if (state.language !== "zh-TW" || !clip || !window.Audio) {
+    speakWithBrowser(text, rate);
+    return;
+  }
+  const playback = new window.Audio(`audio/zh-TW/${clip}.mp3`);
+  playback.playbackRate = rate;
+  state.voicePlayback = playback;
+  playback.play().catch(() => {
+    if (state.voicePlayback !== playback) return;
+    state.voicePlayback = null;
+    speakWithBrowser(text, rate);
+  });
+}
+
+function announce(text, spoken = true, clip = "") {
   state.announcement = text;
-  if (spoken) speak(text);
+  state.announcementClip = clip;
+  if (spoken) speak(text, clip);
 }
 
 function setShelterOpen(open) {
@@ -277,21 +316,21 @@ function present(level) {
   tactile(level);
   screenFlash(level);
   const next = urgent && $("#visionMode").checked ? ` ${guidance[state.language].ackPrompt}` : "";
-  announce(`${urgent ? scene.urgent : scene.attention} ${scene.detail}${next}`);
+  announce(`${urgent ? scene.urgent : scene.attention} ${scene.detail}${next}`, true, `${state.scene}-${level}${next ? "-vision" : ""}`);
 }
 
 function acknowledgeAction() {
   const c = selectedCopy();
   const seconds = Math.max(0, (performance.now() - state.startedAt) / 1000).toFixed(1);
   navigator.vibrate?.(0);
-  window.speechSynthesis?.cancel();
+  stopSpeech();
   els.ack.hidden = true;
   els.overlayActions.hidden = true;
   els.reaction.hidden = false;
   els.reactionTime.textContent = `${c.reaction} ${seconds}${state.language === "zh-TW" ? " 秒" : " s"}`;
   els.overlaySecondary.textContent = c.info;
   $("#postQuakeBtn").focus();
-  announce(c.info, $("#visionMode").checked);
+  announce(c.info, $("#visionMode").checked, "acknowledged");
 }
 
 function showPostQuake() {
@@ -314,7 +353,7 @@ function showPostQuake() {
   els.overlay.scrollTop = 0;
   els.overlayStage.focus();
   const next = $("#visionMode").checked ? ` ${details.shelter.button}。` : "";
-  announce(`${details.earthquakeReport} ${heading}。 ${instruction}${next}`);
+  announce(`${details.earthquakeReport} ${heading}。 ${instruction}${next}`, true, `${state.scene}-post${next ? "-vision" : ""}`);
 }
 
 function showShelter() {
@@ -327,7 +366,7 @@ function showShelter() {
   $("#shelterSource").textContent = shelter.source;
   setShelterOpen(true);
   $("#shelterTitle").focus();
-  if ($("#visionMode").checked) speak(`${shelter.title}。 ${shelter.name}。 ${shelter.address}。 ${shelter.notice}`);
+  if ($("#visionMode").checked) speak(`${shelter.title}。 ${shelter.name}。 ${shelter.address}。 ${shelter.notice}`, "shelter");
 }
 
 function closeAlert() {
@@ -338,7 +377,7 @@ function closeAlert() {
 }
 
 function reset() {
-  window.speechSynthesis?.cancel();
+  stopSpeech();
   navigator.vibrate?.(0);
   const c = selectedCopy();
   els.screen.className = "phone-screen";
@@ -365,8 +404,8 @@ $("#languageSelect").addEventListener("change", (event) => { state.language = ev
 $("#elderMode").addEventListener("change", (event) => document.body.classList.toggle("elder-mode", event.target.checked));
 $("#visionMode").addEventListener("change", (event) => {
   document.body.classList.toggle("vision-mode", event.target.checked);
-  if (event.target.checked) speak(guidance[state.language].vision);
-  else window.speechSynthesis?.cancel();
+  if (event.target.checked) speak(guidance[state.language].vision, "vision");
+  else stopSpeech();
 });
 $("#attentionBtn").addEventListener("click", () => present("attention"));
 $("#urgentBtn").addEventListener("click", () => present("urgent"));
@@ -378,13 +417,13 @@ els.replay.addEventListener("click", () => {
   speak(els.shelter.hidden ? state.announcement : [
     $("#shelterTitle").textContent, $("#shelterName").textContent,
     $("#shelterAddress").textContent, $("#shelterNotice").textContent
-  ].join("。 "));
+  ].join("。 "), els.shelter.hidden ? state.announcementClip : "shelter");
 });
 els.shelterButton.addEventListener("click", () => {
   if (els.shelter.hidden) showShelter();
   else {
     setShelterOpen(false);
-    if ($("#visionMode").checked) speak(state.announcement);
+    if ($("#visionMode").checked) speak(state.announcement, state.announcementClip);
   }
 });
 els.overlay.addEventListener("keydown", (event) => {
@@ -399,10 +438,10 @@ $("#publicModeBtn").addEventListener("click", () => {
   updatePublicMode();
   els.public.hidden = false;
   tone("urgent");
-  speak(`${scene.urgent} ${scene.detail}`);
+  speak(`${scene.urgent} ${scene.detail}`, `${state.scene}-urgent`);
   screenFlash("urgent");
 });
-$("#closePublicBtn").addEventListener("click", () => { els.public.hidden = true; window.speechSynthesis?.cancel(); });
+$("#closePublicBtn").addEventListener("click", () => { els.public.hidden = true; stopSpeech(); });
 
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
 document.body.classList.toggle("elder-mode", $("#elderMode").checked);
