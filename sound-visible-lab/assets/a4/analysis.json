@@ -1,0 +1,68 @@
+{
+  "piano": {
+    "label": "Steinway Model B 鋼琴",
+    "technique": "mf",
+    "frequency": 440,
+    "harmonics": [
+      1,
+      0.4629,
+      0.1018,
+      0.0294,
+      0.0227,
+      0.0152,
+      0.0145,
+      0.0038,
+      0.0001,
+      0,
+      0.0001,
+      0
+    ],
+    "attackMs": 60,
+    "sustainRatio": 0.214,
+    "source": "University of Iowa Electronic Music Studios — Musical Instrument Samples"
+  },
+  "violin": {
+    "label": "小提琴",
+    "technique": "arco · mf",
+    "frequency": 440,
+    "harmonics": [
+      1,
+      0.3628,
+      0.0679,
+      0.0532,
+      0.1205,
+      0.0476,
+      0.0184,
+      0.0181,
+      0.0033,
+      0.0042,
+      0.0027,
+      0.0021
+    ],
+    "attackMs": 920,
+    "sustainRatio": 1.24,
+    "source": "University of Iowa Electronic Music Studios — Musical Instrument Samples"
+  },
+  "flute": {
+    "label": "長笛",
+    "technique": "non-vibrato · mf",
+    "frequency": 440,
+    "harmonics": [
+      1,
+      0.5759,
+      0.9682,
+      0.0807,
+      0.3122,
+      0.0312,
+      0.015,
+      0.0304,
+      0.0095,
+      0.001,
+      0.0086,
+      0.0036
+    ],
+    "attackMs": 780,
+    "sustainRatio": 0.557,
+    "source": "University of Iowa Electronic Music Studios — Musical Instrument Samples"
+  }
+}
