@@ -1,1 +1,104 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>聲音從哪裡來？</title><meta http-equiv="refresh" content="0;url=https://sound-visible-lab-kaiwen.a135791161.chatgpt.site/"><link rel="canonical" href="https://sound-visible-lab-kaiwen.a135791161.chatgpt.site/"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#092b34;color:#fff;font-family:system-ui,sans-serif}.card{max-width:560px;padding:40px;text-align:center}.card a{display:inline-block;margin-top:16px;padding:12px 18px;border-radius:10px;background:#efb95a;color:#092b34;font-weight:800;text-decoration:none}</style><script>location.replace("https://sound-visible-lab-kaiwen.a135791161.chatgpt.site/");</script></head><body><main class="card"><h1>正在前往《聲音從哪裡來？》</h1><p>若沒有自動開啟，請按下方按鈕。</p><a href="https://sound-visible-lab-kaiwen.a135791161.chatgpt.site/">開啟互動網站</a></main></body></html>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="國中音樂創意教學原型：從真實樂器聆聽、發聲方式到克拉尼振動證據，認識鋼琴、小提琴與長笛的音色。">
+  <title>聲音從哪裡來？｜三件樂器的音色實驗</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="revision.css">
+  <link rel="stylesheet" href="interaction.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top"><span class="brand-dot"></span>聲音從哪裡來？</a>
+    <nav aria-label="主要導覽"><a href="#listen">聽音色</a><a href="#domino">找原因</a><a href="#chladni">看證據</a><a href="#design">看發想</a></nav>
+    <span class="prototype">國中音樂教學原型</span>
+  </header>
+  <main id="top">
+    <section class="hero dark">
+      <canvas id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">鋼琴 × 小提琴 × 長笛</p>
+          <h1>同一個音，<br><em>為什麼有三種聲音？</em></h1>
+          <p class="hero-copy">學生先用耳朵發現差異，再追查三件樂器如何發聲。克拉尼圖形只負責把「振動」變成看得見的證據，最後仍回到音色與樂器。</p>
+          <a class="button primary" href="#listen">開始教學示範</a>
+        </div>
+        <aside class="hero-question"><span>整堂課只追一個問題</span><strong>同樣演奏 A4，鋼琴、小提琴與長笛為什麼聽起來不一樣？</strong><small>A4是控制比較條件，不要求學生背頻率或辨認八度。</small></aside>
+      </div>
+    </section>
+    <section class="route" aria-label="五個教學活動"><div class="wrap route-grid">
+      <a href="#listen"><b>1</b><span>未知A4</span></a><a href="#domino"><b>2</b><span>聲音多米諾</span></a><a href="#verify"><b>3</b><span>驗證修正</span></a><a href="#chladni"><b>4</b><span>證據判讀</span></a><a href="#outcome"><b>5</b><span>小組解鎖</span></a>
+    </div></section>
+
+    <section id="listen" class="section cream"><div class="wrap">
+      <div class="section-head"><div><p class="step">活動一｜先聽，再揭曉</p><h2>三個未知的 A4</h2></div><p>三段錄音音高相同，學生不能靠高低猜答案，只能注意聲音的出現、延續與質感。播放後再揭曉樂器。</p></div>
+      <div class="listen-lab">
+        <div class="mystery-list" role="group" aria-label="三個未知的A4錄音">
+          <button class="mystery-card" data-index="0" data-sample="https://sound-visible-lab-kaiwen.a135791161.chatgpt.site/assets/a4/piano-a4.wav" data-name="鋼琴" type="button"><span>未知聲音 01</span><strong>播放 A4</strong><small>真實鋼琴取樣</small></button>
+          <button class="mystery-card" data-index="1" data-sample="https://sound-visible-lab-kaiwen.a135791161.chatgpt.site/assets/provided/violin-user.mp3" data-max-seconds="4.5" data-name="小提琴" type="button"><span>未知聲音 02</span><strong>播放第一顆音</strong><small>使用者親自錄製</small></button>
+          <button class="mystery-card" data-index="2" data-sample="https://sound-visible-lab-kaiwen.a135791161.chatgpt.site/assets/provided/flute-user.mp3" data-max-seconds="4.5" data-name="長笛" type="button"><span>未知聲音 03</span><strong>播放第一顆音</strong><small>使用者親自錄製</small></button>
+        </div>
+        <aside class="observation-card"><p class="label">聆聽線索</p><h3 id="listenStatus">先任選一個聲音</h3><ul><li>聲音一開始是敲出、擦出，還是吹出來？</li><li>聲音延續時，質感是否平穩？</li><li>即使音高相同，哪裡仍然不同？</li></ul><button id="revealInstruments" class="button dark-button" type="button" disabled>揭曉三件樂器</button></aside>
+      </div>
+      <div id="instrumentReveal" class="reveal-strip" hidden><article><span>01</span><strong>鋼琴</strong><p>琴槌敲弦，起音明確，聲音自然衰減。</p></article><article><span>02</span><strong>小提琴</strong><p>琴弓摩擦琴弦，可以持續並改變聲音。</p></article><article><span>03</span><strong>長笛</strong><p>氣流吹過吹口邊緣，引起管內空氣柱振動。</p></article></div>
+      <p class="audio-source">鋼琴使用真實樂器取樣；小提琴與長笛使用報告者親自錄製的音檔，網站只播放最前方第一顆音約4.5秒，後續休止符不納入比較。</p>
+    </div></section>
+
+    <section id="domino" class="section pale"><div class="wrap">
+      <div class="section-head"><div><p class="step">活動二｜聲音多米諾</p><h2>先依照目前的理解排出因果</h2></div><p>每張骨牌呈現一個發聲步驟。網站先保留小組的初次排列，不立即公布對錯；下一個活動再用正確機制核對。</p></div>
+      <div class="domino-tabs" role="tablist" aria-label="選擇樂器"><button class="domino-tab active" data-instrument="piano" type="button">鋼琴</button><button class="domino-tab" data-instrument="violin" type="button">小提琴</button><button class="domino-tab" data-instrument="flute" type="button">長笛</button></div>
+      <div id="dominoBoard" class="domino-board" aria-live="polite"></div>
+      <div class="domino-actions"><button id="resetDomino" class="button secondary" type="button">重新排列</button><button id="pushDomino" class="button primary" type="button" disabled>推倒並保留初次答案</button><a id="goVerify" class="button verify-link is-disabled" href="#verify" aria-disabled="true">前往活動三查看證據</a><p id="dominoFeedback">請依照目前的理解，依序選出四個步驟。</p></div>
+      <div class="verification-bridge"><strong>先不要急著判斷對錯</strong><p>完成排列後再推倒：因果順序正確才會聽見樂器聲音；若最後保持安靜，就到活動三查看證據，再返回修改。</p></div>
+      <div class="method-note"><span>A×B=C 的使用</span><p><b>A</b>是三種樂器的發聲過程，<b>B</b>選擇具有「一個接一個」特性的多米諾骨牌，形成<b>C</b>「聲音多米諾」。B只改變理解方式，沒有取代音樂知識。</p></div>
+    </div></section>
+
+    <section id="verify" class="section white-section"><div class="wrap">
+      <div class="section-head"><div><p class="step">活動三｜驗證與修正</p><h2>用證據檢查剛才的排列</h2></div><p>將下方的正確發聲機制與活動二的初次排列互相比較。若有不同，返回骨牌區重新排列，並向組員說明修改原因。</p></div>
+      <div class="mechanism-grid"><article><div class="icon">♬</div><p class="label">鋼琴｜敲擊</p><h3>琴鍵 → 琴槌 → 琴弦 → 響板</h3><p>按鍵使琴槌敲擊琴弦，琴弦的振動再傳到響板，讓聲音更容易被聽見。</p></article><article><div class="icon">𝄞</div><p class="label">小提琴｜摩擦</p><h3>琴弓 → 琴弦 → 琴橋 → 琴身</h3><p>弓毛摩擦琴弦，使琴弦持續振動；琴橋把振動傳入琴身，形成具有辨識度的音色。</p></article><article><div class="icon">≋</div><p class="label">長笛｜氣流</p><h3>吹氣 → 吹口邊緣 → 空氣柱 → 管身</h3><p>氣流在吹口邊緣受到擾動，帶動管內空氣柱振動；不是整支長笛像琴弦一樣振動發聲。</p></article></div>
+      <div class="verify-actions"><div><strong>比較後要做什麼？</strong><p>指出原本哪一個位置需要調整，以及哪項證據改變了你們的答案。</p></div><a class="button secondary" href="#domino">返回聲音骨牌修改</a></div>
+    </div></section>
+
+    <section id="chladni" class="section dark plate-section"><div class="wrap">
+      <div class="section-head light-head"><div><p class="step">活動四｜克拉尼證據判讀</p><h2>沙粒圖形可以證明什麼？</h2></div><p>聲音輸入使板子振動；特定頻率下，沙粒聚集在振動較小的節線。學生再判斷哪些說法有證據支持。</p></div>
+      <div class="plate-lab">
+        <div class="plate-tabs" role="tablist" aria-label="選擇真實共振頻率"><button class="plate-tab active" data-hz="60" type="button"><span>60 Hz</span><small>真實模式 01</small></button><button class="plate-tab" data-hz="175" type="button"><span>175 Hz</span><small>真實模式 02</small></button><button class="plate-tab" data-hz="323" type="button"><span>323 Hz</span><small>真實模式 03</small></button><button class="plate-tab" data-hz="479" type="button"><span>479 Hz</span><small>真實模式 04</small></button></div>
+        <figure class="plate-frame"><img id="plateImage" src="https://sound-visible-lab-kaiwen.a135791161.chatgpt.site/assets/chladni/isu-60hz.png" alt="克拉尼板在60 Hz共振時的真實沙粒圖形"><canvas id="formationCanvas" aria-hidden="true"></canvas><button id="playFormation" class="formation-button" type="button">播放沙粒聚集動畫</button><span class="simulation-label">模擬形成過程｜終點依據真實照片</span><figcaption><strong id="plateHz">60 Hz</strong><span>沙粒聚集在振幅較小的節線附近</span></figcaption></figure>
+        <div class="evidence-quiz"><p class="label">點選一項判斷</p><button data-claim="true" type="button">圖形顯示板面出現振動模式</button><button data-claim="conditional" type="button">改變條件後，圖形可能改變</button><button data-claim="false" type="button">只看圖形就能辨認是哪件樂器</button><button data-claim="false" type="button">每件樂器都有固定的專屬圖案</button><p id="claimFeedback">先觀察照片，再選擇一個說法。</p></div>
+      </div>
+      <div class="range-lab">
+        <div class="range-intro"><p class="label">回到音樂｜三件樂器的音域</p><h3>它們可以產生哪些基頻？</h3><p>橫軸依八度比例排列。點選樂器可播放同一個A4，並看見440 Hz落在各自音域中的位置。</p></div>
+        <div class="range-chart" aria-label="鋼琴、小提琴與長笛的常用音域及基頻範圍比較">
+          <div class="range-axis"><span>27.5 Hz</span><span class="a4-axis">A4｜440 Hz</span><span>4186 Hz</span></div>
+          <i class="a4-marker" aria-hidden="true"></i>
+          <button class="range-row" data-range-demo="https://sound-visible-lab-kaiwen.a135791161.chatgpt.site/assets/a4/piano-a4.wav" data-range-name="鋼琴" type="button"><strong>鋼琴</strong><span class="range-track"><b style="--start:0%;--width:100%"></b></span><small>A0–C8｜約 27.5–4186 Hz</small></button>
+          <button class="range-row" data-range-demo="https://sound-visible-lab-kaiwen.a135791161.chatgpt.site/assets/provided/violin-user.mp3" data-range-name="小提琴" data-max-seconds="4.5" type="button"><strong>小提琴</strong><span class="range-track"><b style="--start:39%;--width:52%"></b></span><small>常用 G3–E7｜約 196–2637 Hz</small></button>
+          <button class="range-row" data-range-demo="https://sound-visible-lab-kaiwen.a135791161.chatgpt.site/assets/provided/flute-user.mp3" data-range-name="長笛" data-max-seconds="4.5" type="button"><strong>長笛</strong><span class="range-track"><b style="--start:45%;--width:41%"></b></span><small>常用 C4–C7｜約 262–2093 Hz</small></button>
+        </div>
+        <p id="rangeStatus" class="range-status">三件樂器的音域不同，但都包含A4＝440 Hz；音色不是一個Hz數字。</p>
+        <p class="range-note">註：這裡比較的是音高所對應的基頻範圍，不是所有泛音；實際最高、最低音會因樂器型制與演奏技巧略有差異。</p>
+      </div>
+      <p class="source">真實照片與頻率資料來源：<a href="https://learning.physics.iastate.edu/chladni-plates" target="_blank" rel="noopener">Iowa State University — Chladni Plates</a>。頻率只適用於該設備；板材、尺寸、固定與驅動方式改變，圖形也可能改變。</p>
+    </div></section>
+
+    <section id="outcome" class="section cream"><div class="wrap">
+      <div class="section-head"><div><p class="step">活動五｜SCAMPER Combine</p><h2>把兩種傳統題型，結合成「聲音解鎖」</h2></div><p>不是把四個要求堆在一起，而是把原本分開進行的「聽音辨樂器」與「發聲機制配對」，合成一項能看見推理的新任務。</p></div>
+      <div class="outcome-grid"><div class="result-board"><div class="result-row"><span>原本活動 A</span><b>聽匿名聲音，辨認是哪一件樂器</b></div><div class="result-row"><span>結合元素 B</span><b>把樂器配上正確的發聲機制</b></div><div class="result-row"><span>Combine 後</span><b>小組完成「聲音解鎖」</b></div><div class="result-row"><span>產生的新功能</span><b>答案＋聽覺線索＋發聲機制＋修正</b></div><p>例如：聲音02 → 小提琴 → 摩擦感、可持續 → 琴弓摩擦琴弦。若證據不一致，全組還要說明改了哪裡。</p></div><div class="unlock-card"><p class="label">實際操作｜聲音 02</p><button id="playUnlockSound" class="button secondary unlock-play" type="button">▶ 播放匿名 A4</button><div class="unlock-form"><label>① 這是哪件樂器？<select id="unlockInstrument"><option value="">請選擇</option><option value="piano">鋼琴</option><option value="violin">小提琴</option><option value="flute">長笛</option></select></label><label>② 聽到哪項線索？<select id="unlockClue"><option value="">請選擇</option><option value="impact">敲擊感、快速衰減</option><option value="friction">摩擦感、可以持續</option><option value="air">氣流感、較柔和</option></select></label><label>③ 對應哪個發聲機制？<select id="unlockMechanism"><option value="">請選擇</option><option value="hammer">琴槌敲擊琴弦</option><option value="bow">琴弓摩擦琴弦</option><option value="column">氣流帶動空氣柱</option></select></label></div><div class="unlock-actions"><button id="checkUnlock" class="button primary" type="button">送出證據鏈</button><button id="resetUnlock" class="button secondary" type="button">重新作答</button></div><p id="unlockStatus">先播放聲音，再完成三項判斷。</p><div id="finalMessage" class="final-message" hidden>解鎖成功：聲音02 → 小提琴 → 摩擦感、可持續 → 琴弓摩擦琴弦。</div></div></div>
+    </div></section>
+
+    <section id="design" class="section design-section"><div class="wrap">
+      <div class="section-head"><div><p class="step">教案如何形成</p><h2>創意不是裝飾，而是一連串選擇與修正</h2></div><p>本學期理論與方法如何進入教案設計，直接對應「課堂學習成果展現」。</p></div>
+      <div class="process-grid"><article><span>01</span><h3>重新界定問題</h3><p>學生可能聽得出三件樂器不同，卻難以描述差異、指出線索並解釋原因。</p></article><article><span>02</span><h3>先發散，再收斂</h3><p>以腦力激盪與延後批評提出X光、作曲、卡牌與克拉尼等方案，再依音樂目標、正確性、可行性與成果可觀察性篩選。</p></article><article><span>03</span><h3>SCAMPER改造兩處</h3><p>Eliminate與Rearrange改造聆聽順序；Combine結合「聽音辨樂器」與「發聲機制配對」，形成小組聲音解鎖。</p></article><article><span>04</span><h3>A×B=C形成活動</h3><p>A是樂器發聲因果，B是骨牌的連鎖特性，形成可排列、推倒並播放真實聲音的C。</p></article></div>
+      <div class="rejected"><strong>被淘汰的版本</strong><span>樂器專屬克拉尼圖案</span><span>學生作曲</span><span>複雜卡牌分類</span><span>個人證據卡</span><p>淘汰不是失敗，而是發現它們會造成科學錯誤、偏離音樂目標，或超出國中生與課堂時間的負荷。</p></div>
+    </div></section>
+  </main>
+  <footer><div class="wrap footer-grid"><div><strong>聲音從哪裡來？</strong><p>國中音樂創意教學原型</p></div><div><span>音樂主軸</span><p>聆聽音色，理解鋼琴、小提琴與長笛的發聲方式。</p></div><div><span>證據界線</span><p>克拉尼圖形呈現板面振動，不是樂器身分證。</p></div></div></footer>
+  <script src="app.js"></script>
+</body>
+</html>
+
