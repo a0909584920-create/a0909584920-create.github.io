@@ -57,15 +57,15 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3p
 <div class="toast" id="toast" role="status"></div>
 <script>
 const items=[
- {title:"Pop!",icon:"🎈",question:"A balloon pops. Candy feels scared. She jumps and covers her ears.",answer:"Emotion",type:"emotion",why:"Candy has a quick response to something that happens.",whyZh:"氣球突然爆開後，Candy 馬上有反應，這是一種快速的情緒反應。"},
- {title:"Lost Toy",icon:"🧸",question:"Candy cannot find her toy. She feels sad right away.",answer:"Emotion",type:"emotion",why:"Her sadness starts right after something happens.",whyZh:"找不到玩具後，Candy 立刻感到難過；這是當下出現的情緒反應。"},
- {title:"Surprise!",icon:"🎁",question:"Candy opens a gift and feels excited right away.",answer:"Emotion",type:"emotion",why:"Her excitement begins when she sees the gift.",whyZh:"Candy 一看到禮物就立刻感到興奮，這是當下出現的情緒反應。"},
- {title:"Name It",icon:"💬",question:"Candy says, “I feel scared.”",answer:"Feeling",type:"feeling",why:"Candy notices her feeling and names it.",whyZh:"Candy 注意到自己的感受，並用「害怕」說出來，這是她辨認並描述感受。"},
- {title:"How Do You Feel?",icon:"🗣️",question:"Candy thinks about her test and says, “I feel worried.”",answer:"Feeling",type:"feeling",why:"Candy notices and describes how she feels.",whyZh:"Candy 注意到自己對考試的感受，並說出「擔心」，這是在辨認和描述感受。"},
- {title:"Tell a Friend",icon:"🖼️",question:"“I feel proud,” says Candy after she finishes her picture.",answer:"Feeling",type:"feeling",why:"Candy names her feeling: proud.",whyZh:"Candy 用「驕傲」說出自己完成畫作後的感受。"},
- {title:"All Morning",icon:"🌥️",question:"Candy feels grumpy all morning, but she does not know why.",answer:"Mood",type:"mood",why:"The feeling lasts for a while, and there is no clear reason.",whyZh:"Candy 的煩躁感持續了一段時間，而且沒有明確原因，因此比較像心情（mood）。"},
- {title:"Rainy Day",icon:"🌧️",question:"Candy feels low for most of the day.",answer:"Mood",type:"mood",why:"Her feeling stays with her for much of the day.",whyZh:"Candy 的低落感持續了大半天，因此比較像心情（mood）。"},
- {title:"Still Happy",icon:"☀️",question:"After a fun game, Candy stays cheerful all afternoon.",answer:"Mood",type:"mood",why:"Her cheerful mood lasts for hours.",whyZh:"Candy 愉快的狀態持續了好幾個小時，因此比較像心情（mood）。"}
+ {title:"Pop!",icon:"🎈",question:"A balloon pops. Mia feels scared. She jumps and covers her ears.",answer:"Emotion",type:"emotion",why:"Mia has a quick response to something that happens.",whyZh:"氣球突然爆開後，Mia 馬上有反應，這是一種快速的情緒反應。"},
+ {title:"Lost Toy",icon:"🧸",question:"Mia cannot find her toy. She feels sad right away.",answer:"Emotion",type:"emotion",why:"Her sadness starts right after something happens.",whyZh:"找不到玩具後，Mia 立刻感到難過；這是當下出現的情緒反應。"},
+ {title:"Surprise!",icon:"🎁",question:"Mia opens a gift and feels excited right away.",answer:"Emotion",type:"emotion",why:"Her excitement begins when she sees the gift.",whyZh:"Mia 一看到禮物就立刻感到興奮，這是當下出現的情緒反應。"},
+ {title:"Name It",icon:"💬",question:"Mia says, “I feel scared.”",answer:"Feeling",type:"feeling",why:"Mia notices her feeling and names it.",whyZh:"Mia 注意到自己的感受，並用「害怕」說出來，這是她辨認並描述感受。"},
+ {title:"How Do You Feel?",icon:"🗣️",question:"Mia thinks about her test and says, “I feel worried.”",answer:"Feeling",type:"feeling",why:"Mia notices and describes how she feels.",whyZh:"Mia 注意到自己對考試的感受，並說出「擔心」，這是在辨認和描述感受。"},
+ {title:"Tell a Friend",icon:"🖼️",question:"“I feel proud,” says Mia after she finishes her picture.",answer:"Feeling",type:"feeling",why:"Mia names her feeling: proud.",whyZh:"Mia 用「驕傲」說出自己完成畫作後的感受。"},
+ {title:"All Morning",icon:"🌥️",question:"Mia feels grumpy all morning, but she does not know why.",answer:"Mood",type:"mood",why:"The feeling lasts for a while, and there is no clear reason.",whyZh:"Mia 的煩躁感持續了一段時間，而且沒有明確原因，因此比較像心情（mood）。"},
+ {title:"Rainy Day",icon:"🌧️",question:"Mia feels low for most of the day.",answer:"Mood",type:"mood",why:"Her feeling stays with her for much of the day.",whyZh:"Mia 的低落感持續了大半天，因此比較像心情（mood）。"},
+ {title:"Still Happy",icon:"☀️",question:"After a fun game, Mia stays cheerful all afternoon.",answer:"Mood",type:"mood",why:"Her cheerful mood lasts for hours.",whyZh:"Mia 愉快的狀態持續了好幾個小時，因此比較像心情（mood）。"}
 ];
 const board=document.getElementById("board"), progress=document.getElementById("progress"), panelTitle=document.getElementById("panelTitle"), panelPrompt=document.getElementById("panelPrompt"), qnum=document.getElementById("qnum"), reveal=document.getElementById("reveal"), answer=document.getElementById("answer"), answerTag=document.getElementById("answerTag"), explanation=document.getElementById("explanation"), explanationZh=document.getElementById("explanationZh"), mark=document.getElementById("mark"), again=document.getElementById("again"), score=document.getElementById("score"), toast=document.getElementById("toast"), questionPanel=document.getElementById("questionPanel"), modalBackdrop=document.getElementById("modalBackdrop"), sceneIcon=document.getElementById("sceneIcon"), sceneVisual=document.getElementById("sceneVisual");
 let chosen=-1, revealed=new Set(), marked=new Set();
